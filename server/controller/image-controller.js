@@ -1,36 +1,35 @@
-import File from '../models/file.js';
-import bcrypt from 'bcrypt';
-import dotenv from 'dotenv';
+import File from "../models/file.js"
 
-dotenv.config();
 
-export const uploadImage = async (request, response) => {
-    const fileObj = {
-        path: request.file.path,
-        name: request.file.originalname,
+
+export const uploadImage = async (req, res) =>{
+    console.log(req);
+    const fileObj={
+        path:req.file.path,
+        name:req.file.originalname
     }
-
-    try {
-        const file = await File.create(fileObj);
-        const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT}`;
-        response.status(200).json({ path: `${baseUrl}/file/${file._id}`});
-    } catch (error) {
+    
+    try{
+       const file =await  File.create(fileObj);
+       console.log(file);
+       res.status(200).json({ path:`http://localhost:8000/file/${file._id}` })
+    }catch(error){
         console.error(error.message);
-        response.status(500).json({ error: error.message });
+        res.status(500).json({error: error.message})
     }
 }
-
-export const getImage = async (request, response) => {
-    try {   
-        const file = await File.findById(request.params.fileId);
-        
+ 
+export const downloadImage = async (req,res)=>{
+    try{
+        const file = await File.findById(req.params.fileId);
         file.downloadCount++;
 
         await file.save();
 
-        response.download(file.path, file.name);
-    } catch (error) {
+        res.download(file.path,file.name);
+    }catch(error){
         console.error(error.message);
-        response.status(500).json({ msg: error.message });
+        return res.status(500).json({error: error.message});
+
     }
 }
